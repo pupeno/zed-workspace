@@ -6,7 +6,7 @@ workspace_dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 project_dir="$(dirname "$workspace_dir")"
 workspace_name="$(basename "$workspace_dir")"
 source_dir="$project_dir/zed"
-links=(.devcontainer AGENTS.md)
+links=(.devcontainer AGENTS.md .agents)
 
 if git -C "$project_dir" rev-parse --show-toplevel >/dev/null 2>&1; then
     echo "ERROR: $project_dir must not be inside a Git repository." >&2
@@ -46,6 +46,10 @@ fi
 
 if ! git -C "$source_dir" remote get-url upstream >/dev/null 2>&1; then
     git -C "$source_dir" remote add upstream https://github.com/zed-industries/zed.git
+fi
+
+if ! git -C "$source_dir" config --get rerere.enabled >/dev/null; then
+    git -C "$source_dir" config --local rerere.enabled true
 fi
 
 echo "==> Project ready at $project_dir"
