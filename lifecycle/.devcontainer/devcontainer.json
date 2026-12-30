@@ -1,7 +1,7 @@
 {
     "name": "z-lifecycle",
     "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
-    "runArgs": ["--hostname", "z-lifecycle"],
+    "runArgs": ["--hostname", "${localWorkspaceFolderBasename}"],
 
     "mounts": [
         // One volume for the whole container home so all config survive a rebuild.

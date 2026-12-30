@@ -1,42 +1,45 @@
 {
+    // Display name in VS Code. Set the Docker hostname separately below.
     "name": "zed",
+
+    // Published Ubuntu base with the vscode user and common development tools.
     "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
 
     "features": {
-        // Install node.
+        // Provide Node.js and npm to run JavaScript tools and install packages.
         "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
-        // Install the GitHub CLI.
+        // Use gh to authenticate with GitHub and manage issues and pull requests.
         "ghcr.io/devcontainers/features/github-cli:1": {}
     },
 
     "runArgs": [
-        // Fixes the hostname so shell prompts and logs identify the container.
-        "--hostname", "zed",
-        // Passes through the host's GPU render node for hardware Vulkan.
+        // Give each checkout a distinct Docker container name based on its folder.
+        "--name", "${localWorkspaceFolderBasename}_devcontainer-dev-1",
+        // Identify each checkout by its folder name in shell prompts and logs.
+        "--hostname", "${localWorkspaceFolderBasename}",
+        // Expose the render device for hardware Vulkan.
         "--device=/dev/dri:/dev/dri"
     ],
 
     "mounts": [
-        // One volume for the whole container home so all config survive a rebuild.
-        "source=zed-home,target=/home/vscode,type=volume",
-        // Lets Zed draw on the host's X11 display.
+        // Let Zed draw on the host X11 display.
         "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind"
     ],
 
-    // Forwards the host's DISPLAY so GUI apps in the container can use it.
-    "remoteEnv": {
-        "DISPLAY": "${localEnv:DISPLAY}"
-    },
+    // Run both the container and its development tools as the same non-root user.
+    "containerUser": "vscode",
+    "remoteUser": "vscode",
 
-    // Keeps cargo's build output off the host-visible bind mount.
+    // Dev Containers runs this script once after creating the container.
+    "postCreateCommand": ["./.devcontainer/post-create.sh"],
+    "waitFor": "postCreateCommand",
+
+    // Keep Cargo build output outside the source checkout.
     "containerEnv": {
         "CARGO_TARGET_DIR": "/home/vscode/.cache/zed-target"
     },
 
-    // Runs the post-create script to set up the container.
-    "postCreateCommand": ".devcontainer/post-create.sh",
-
-    // Connect to the devcontainer as non-root.
-    // It allows Claude Code run with --dangerously-skip-permissions.
-    "remoteUser": "vscode"
+    "remoteEnv": {
+        "DISPLAY": "${localEnv:DISPLAY}"
+    }
 }
